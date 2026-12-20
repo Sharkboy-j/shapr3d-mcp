@@ -153,3 +153,7 @@ Shapr3D app needed) in a throwaway workspace.
 ## License
 
 [MIT](LICENSE)
+
+## Implementation notes
+
+[Sources, integration decisions, observed results and open work (Russian)](RESEARCH.md)
