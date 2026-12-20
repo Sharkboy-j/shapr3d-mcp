@@ -41,8 +41,14 @@ mcp = FastMCP(
         "Typical flow: create_model / run_model_file -> open_in_shapr3d -> user edits in app -> "
         "user exports STEP -> diff_models / modify_model. Call "
         "build123d_guide first if you are unsure of build123d syntax. "
-        "For an open macOS project use read_open_project. Set with_coordinates "
-        "to request a fresh 3MF snapshot. Use inspect_parts for an existing "
+        "Call get_server_capabilities for available tools and platform limits. "
+        "Use create_primitive, extrude_profile and structured CAD tools for "
+        "modeling without scripts; use inspect_topology before edge/face edits. "
+        "For an open project use read_open_project. On macOS, with_coordinates "
+        "requests a fresh 3MF snapshot. On Windows only exposed Items rows "
+        "are read; read_shapr3d_ui and prepare_shapr3d_export provide experimental "
+        "native UI workflows. Check warnings and validate exported files. "
+        "Use inspect_parts for an existing "
         "3MF or STEP and inspect_design or inspect_sketch for sketches. "
         "Use quick_look for progress previews. Modeling, "
         "checks and renders run in the CAD kernel and never need the "
@@ -1118,7 +1124,10 @@ def inspect_design(path: str | None = None, sketch_id: int | None = None, step_i
 def read_open_project(with_coordinates: bool = False, geometry_path: str | None = None,
                       expand_folders: bool = False, sketches_only: bool = False,
                       name: str | None = None) -> dict:
-    """Read the focused Shapr3D project's Items sidebar on macOS, with optional XYZ.
+    """Read the Shapr3D project's Items sidebar on Windows or macOS.
+
+    Windows returns currently exposed rows only, with incomplete coverage
+    warnings. Only name filtering is supported there; the options below are macOS-only.
 
     with_coordinates=True brings Shapr3D forward and uses its Export dialog for
     a temporary 3MF of visible bodies. Alternatively supply a local STEP/3MF
@@ -1131,8 +1140,13 @@ def read_open_project(with_coordinates: bool = False, geometry_path: str | None 
     and descendants. Counts refer to the unfiltered read. Folder matched_bounds
     include only matched descendants. Requires the Items sidebar on macOS.
     """
+    if sys.platform == "win32":
+        if with_coordinates or geometry_path or expand_folders or sketches_only:
+            raise ValueError("Windows currently reads exposed Items rows only. Use inspect_parts/inspect_design on exports for geometry and sketches.")
+        from .windows import read_items
+        return read_items(name)
     if sys.platform != "darwin":
-        raise RuntimeError("The live project reader requires macOS.")
+        raise RuntimeError("The live project reader requires Windows or macOS.")
     if with_coordinates and geometry_path:
         raise ValueError("Choose live export or geometry_path, not both.")
     if sketches_only and (with_coordinates or geometry_path):
@@ -1165,6 +1179,11 @@ def open_in_shapr3d(path: str) -> str:
     src = _resolve(path)
     if not src.exists():
         raise FileNotFoundError(f"No such file: {src}")
+    if sys.platform == "win32":
+        from .windows import open_file
+        return open_file(src)
+    if sys.platform != "darwin":
+        raise RuntimeError("The app bridge requires Windows or macOS.")
     subprocess.run(["open", "-a", APP_NAME, str(src)], check=True, timeout=15)
     return (
         f"Sent {src.name} to Shapr3D. The app shows an Import Preferences "
@@ -1176,6 +1195,12 @@ def open_in_shapr3d(path: str) -> str:
 @mcp.tool()
 def shapr3d_status() -> dict:
     """Check whether Shapr3D is installed, running, and frontmost."""
+    if sys.platform == "win32":
+        from .windows import status
+        return status() | {"workspace": str(WORKDIR)}
+    if sys.platform != "darwin":
+        return {"installed": False, "running": False, "frontmost": None,
+                "platform": sys.platform, "workspace": str(WORKDIR), "note": "File CAD tools are available; no app bridge on this platform."}
     installed = Path(f"/Applications/{APP_NAME}.app").exists()
     running = subprocess.run(
         ["pgrep", "-x", APP_NAME], capture_output=True
@@ -1205,6 +1230,12 @@ def shapr3d_status() -> dict:
 @mcp.tool()
 def activate_shapr3d() -> str:
     """Launch Shapr3D (if needed) and bring it to the foreground."""
+    if sys.platform == "win32":
+        from .windows import activate
+        activate()
+        return "Shapr3D activated."
+    if sys.platform != "darwin":
+        raise RuntimeError("The app bridge requires Windows or macOS.")
     subprocess.run(["open", "-a", APP_NAME], check=True, timeout=15)
     return "Shapr3D activated."
 
@@ -1214,6 +1245,15 @@ def screenshot_shapr3d() -> Image:
     """Capture a screenshot of the Shapr3D window to see the current state
     of the model/app. Requires Screen Recording permission for the host
     process the first time."""
+    if sys.platform == "win32":
+        from .windows import window
+        w = window()
+        w.set_focus()
+        out = WORKDIR / "_shapr3d_screenshot.png"
+        w.capture_as_image().save(out)
+        return Image(path=str(out))
+    if sys.platform != "darwin":
+        raise RuntimeError("The app bridge requires Windows or macOS.")
     if subprocess.run(["pgrep", "-x", APP_NAME], capture_output=True).returncode != 0:
         raise RuntimeError("Shapr3D is not running. Call activate_shapr3d first.")
     try:
@@ -1330,7 +1370,35 @@ diff_models (what the user changed after editing in Shapr3D).
 """
 
 
+# Keep structured file operations separate from the app bridge and script runner.
+from . import cad_tools, sketch_tools, design_tools, windows
+
+for _register in (cad_tools.register, sketch_tools.register, design_tools.register, windows.register):
+    globals().update(_register(sys.modules[__name__]))
+
+
+@mcp.tool()
+def get_server_capabilities() -> dict:
+    """List available tools, platform-specific app integration and important format limitations."""
+    names = sorted(t.name for t in mcp._tool_manager.list_tools())
+    return {"platform": sys.platform, "tool_count": len(names), "tools": names,
+            "cad_import": ["step", "stp", "iges", "igs", "brep", "stl"],
+            "cad_export": ["step", "brep", "stl", "3mf", "gltf", "glb"],
+            "app_bridge": "Windows UI Automation" if sys.platform == "win32" else "macOS Accessibility" if sys.platform == "darwin" else None,
+            "limitations": ["CAD tools create exchange files, not native Shapr3D history.",
+                            "Structured CAD operations reject 3MF input; use inspect_parts for placed 3MF assemblies.",
+                            "Windows Items reads exposed rows only; native file dialogs currently require English labels.",
+                            "SHAPR is read-only and schema dependent; encrypted archives are unsupported.",
+                            "New structured output tools refuse existing filenames."]}
+
+
 def main() -> None:
+    if sys.platform == "win32":
+        # Load native CAD dependencies before stdio starts its reader threads.
+        # On Windows, the first tool call otherwise hangs importing NumPy's
+        # native extension while a background thread is reading stdin.
+        import build123d  # noqa: F401
+
     mcp.run()
 
 

@@ -16,9 +16,10 @@ The server combines three workflows.
 2. **STEP file exchange.** Generated models export as STEP, which Shapr3D
    imports as fully **editable solid bodies**. Files you export *from*
    Shapr3D (STEP/IGES/STL) can be inspected, modified, and converted.
-3. **macOS app bridge.** Read the Items sidebar and request a local export of
-   the active project through Accessibility. Launch Shapr3D, open files,
-   check its state or capture the modeling window.
+3. **macOS and Windows app bridges.** Read the Items sidebar, launch Shapr3D,
+   open files, check its state or capture the modeling window. macOS uses
+   Accessibility for tree traversal and live exports; Windows UI Automation
+   exposes visible Items and experimental native import/export workflows.
 
 ```
 AI assistant ──MCP──▶ this server ──build123d/OCCT──▶ model.step ──▶ Shapr3D
@@ -51,13 +52,36 @@ AI assistant ──MCP──▶ this server ──build123d/OCCT──▶ model.
 | `screenshot_shapr3d` | Capture the Shapr3D window |
 | `build123d_guide` | Modeling syntax cheat sheet for the AI |
 
+### Extended tools
+
+The server now registers **59 tools**. See [TOOLS.md](TOOLS.md) for the full
+catalog, input conventions, Windows workflow and verification limits.
+New structured tools create CAD primitives, transform and combine models,
+measure mass and distances, split/extract/pattern solids, drill holes,
+fillet/chamfer edges, shell solids, extrude/revolve polygons, create/transform/
+merge/render DXF sketches, export sections, query SHAPR constraints, compare
+project metadata and export complete reports. These write exchange files;
+they do not create native Shapr3D feature history.
+
+New output tools refuse existing filenames. Use a fresh name for each version.
+Their inputs and results use millimetres except `transform_sketch`, whose
+translation uses the DXF's original units, and raw SHAPR constraint records.
+
 ## Setup
 
-Requires macOS, [uv](https://docs.astral.sh/uv/), and Shapr3D installed.
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
+CAD modeling and file inspection are tested on Windows. The app bridge supports
+macOS Accessibility and Windows UI Automation (English Shapr3D 26.231).
+Windows reads exposed Items rows and provides native import/export dialogs;
+automatic full tree traversal and live geometry snapshots remain macOS-only.
 
 ```sh
 uv sync
 ```
+
+On Windows, stop the running MCP server before updating its environment:
+Windows can lock the `shapr3d-mcp.exe` entry point during package updates.
+Restart the MCP client after updates to reload the tool catalog.
 
 ### Claude Code
 

@@ -26,9 +26,10 @@ def test_safe_name_sanitizes():
     assert server._safe_name("bracket v1.2") == "bracket v1.2"
 
 
-def test_resolve_relative_against_workdir():
+def test_resolve_relative_against_workdir(tmp_path):
     assert server._resolve("foo.step") == WORKDIR / "foo.step"
-    assert server._resolve("/tmp/abs.step") == Path("/tmp/abs.step")
+    absolute = tmp_path / "abs.step"
+    assert server._resolve(str(absolute)) == absolute
 
 
 # ---------------------------------------------------------------------------
