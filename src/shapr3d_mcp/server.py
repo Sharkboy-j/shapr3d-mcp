@@ -6,6 +6,7 @@ Shapr3D has no public API, so this server pairs a real CAD kernel
 - Model anything as true B-rep solids and export STEP, which Shapr3D
   imports as fully editable bodies.
 - Inspect and modify STEP/STL/BREP files exported from Shapr3D.
+- Read the active Items tree, placed geometry and exported sketches.
 - Open files in Shapr3D and capture its window for visual feedback.
 """
 
@@ -40,8 +41,10 @@ mcp = FastMCP(
         "Typical flow: create_model / run_model_file -> open_in_shapr3d -> user edits in app -> "
         "user exports STEP -> diff_models / modify_model. Call "
         "build123d_guide first if you are unsure of build123d syntax. "
-        "After each meaningful model change, call quick_look and show the "
-        "PNG to the user - they only see images you send them. Modeling, "
+        "For an open macOS project use read_open_project. Set with_coordinates "
+        "to request a fresh 3MF snapshot. Use inspect_parts for an existing "
+        "3MF or STEP and inspect_design or inspect_sketch for sketches. "
+        "Use quick_look for progress previews. Modeling, "
         "checks and renders run in the CAD kernel and never need the "
         "Shapr3D window."
     ),
@@ -515,7 +518,10 @@ def inspect_model(path: str) -> dict:
                 "index": i,
                 "label": getattr(s, "label", "") or None,
                 "volume_mm3": round(s.volume, 3),
-                "size_mm": [round(v, 3) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
+                "size_mm": [round(v, 3) for v in bb.size],
+                "min_mm": [round(v, 4) for v in bb.min],
+                "max_mm": [round(v, 4) for v in bb.max],
+                "center_mm": [round(v, 4) for v in bb.center()],
             })
         info["solids_detail"] = per_solid
     except Exception:
@@ -523,7 +529,6 @@ def inspect_model(path: str) -> dict:
     parts = kernel.part_inventory(shape)
     if parts:
         info["parts"] = parts
-        info.pop("solids_detail", None)  # Состав сборки удобнее читать по деталям.
     return info
 
 
@@ -1027,7 +1032,7 @@ def _read_binary_stl(path: Path):
 def list_models() -> list[dict]:
     """List CAD files in the models workspace directory."""
     out = []
-    exts = IMPORT_FORMATS | {".3mf", ".gltf", ".glb", ".png", ".shapr"}
+    exts = IMPORT_FORMATS | {".3mf", ".gltf", ".glb", ".png", ".shapr", ".dxf"}
     for p in sorted(WORKDIR.iterdir()):
         if p.suffix.lower() not in exts or not p.is_file():
             continue
@@ -1046,6 +1051,112 @@ def list_models() -> list[dict]:
 # ---------------------------------------------------------------------------
 # Shapr3D app bridge (macOS)
 # ---------------------------------------------------------------------------
+
+def _read_parts(path: Path) -> dict:
+    from .parts import inspect_parts
+
+    if path.suffix.lower() in (".step", ".stp"):
+        _quiet_occt()
+    return inspect_parts(path)
+
+
+@mcp.tool()
+def inspect_parts(path: str, name: str | None = None, offset: int = 0, limit: int = 100) -> dict:
+    """List placed parts in a 3MF or STEP export, optionally filtering by a substring of the path.
+
+    All coordinates are world XYZ in mm. center_mm is the axis-aligned bounding
+    box center, not a local origin. Mesh bounds depend on tessellation.
+    transform_mm, when present, is a 3x4 local-to-world matrix for column vectors.
+    """
+    if offset < 0 or limit < 1 or limit > 500:
+        raise ValueError("Use offset >= 0 and limit between 1 and 500.")
+    report = _read_parts(_resolve(path))
+    parts = report["parts"]
+    if name:
+        parts = [p for p in parts if name.casefold() in "/".join(p["path"]).casefold()]
+    end = offset + limit
+    report.update(total=len(parts), offset=offset, parts=parts[offset:end],
+                  next_offset=end if end < len(parts) else None)
+    return report
+
+
+@mcp.tool()
+def inspect_sketch(path: str, layer: str | None = None, offset: int = 0, limit: int = 100) -> dict:
+    """Read DXF modelspace sketch curves, layers and coordinates. Uses mm when units are defined."""
+    from .sketches import inspect_sketch as read_dxf
+
+    return read_dxf(_resolve(path), layer, offset, limit)
+
+
+@mcp.tool()
+def inspect_design(path: str | None = None, sketch_id: int | None = None, step_id: int | None = None,
+                   offset: int = 0, limit: int = 100) -> dict:
+    """Read a .shapr export, its tree, history, sketches and planes.
+    Omit path to use the open project's native Export dialog on macOS, if available.
+    Choose one sketch_id for curve geometry or step_id for operation parameters.
+    """
+    from .shapr_file import inspect_design as read_archive
+
+    if path is not None:
+        return read_archive(_resolve(path), sketch_id, step_id, offset, limit)
+    if sys.platform != "darwin":
+        raise RuntimeError("Supply the path of a .shapr export on this platform.")
+    from .project import _attr, _window
+    from .snapshot import export_snapshot
+
+    window = _window()
+    project = str(_attr(window, "AXTitle", ""))
+    with tempfile.TemporaryDirectory(prefix="shapr-mcp-", dir="/private/tmp") as tmp:
+        archive = export_snapshot(window, Path(tmp), native=True)
+        report = read_archive(archive, sketch_id, step_id, offset, limit)
+        report.pop("file", None)
+        report.update(project=project, source="Live Shapr3D native export")
+        return report
+
+
+@mcp.tool()
+def read_open_project(with_coordinates: bool = False, geometry_path: str | None = None,
+                      expand_folders: bool = False, sketches_only: bool = False,
+                      name: str | None = None) -> dict:
+    """Read the focused Shapr3D project's Items sidebar on macOS, with optional XYZ.
+
+    with_coordinates=True brings Shapr3D forward and uses its Export dialog for
+    a temporary 3MF of visible bodies. Alternatively supply a local STEP/3MF
+    geometry_path, which can be older than the project. Matches are by name
+    only. Coordinates are world bounding boxes in mm, not local origins.
+    expand_folders temporarily opens collapsed folders. Use it for nested
+    assemblies. sketches_only uses the Sketches filter and restores All Items.
+    Set both True to list nested sketches. Leave both disabled without live
+    export for a passive read. name filters by substring, retaining ancestors
+    and descendants. Counts refer to the unfiltered read. Folder matched_bounds
+    include only matched descendants. Requires the Items sidebar on macOS.
+    """
+    if sys.platform != "darwin":
+        raise RuntimeError("The live project reader requires macOS.")
+    if with_coordinates and geometry_path:
+        raise ValueError("Choose live export or geometry_path, not both.")
+    if sketches_only and (with_coordinates or geometry_path):
+        raise ValueError("3MF and STEP provide body bounds. Use inspect_design for sketch coordinates.")
+    from .project import _attr, _window, attach_geometry, filter_items, read_items
+
+    window = _window()
+    report = read_items(window, expand_folders, sketches_only)
+    if geometry_path:
+        attach_geometry(report, _read_parts(_resolve(geometry_path)))
+    elif with_coordinates:
+        from .snapshot import export_snapshot
+
+        with tempfile.TemporaryDirectory(prefix="shapr-mcp-", dir="/private/tmp") as tmp:
+            if _window() != window or _attr(window, "AXTitle") != report["project"]:
+                raise RuntimeError("The active project changed before export.")
+            snapshot = export_snapshot(window, Path(tmp))
+            geometry = _read_parts(snapshot)
+            geometry["source"] = "Live Shapr3D export of visible bodies"
+            attach_geometry(report, geometry)
+    if name:
+        filter_items(report, name)
+    return report
+
 
 @mcp.tool()
 def open_in_shapr3d(path: str) -> str:
@@ -1085,9 +1196,8 @@ def shapr3d_status() -> dict:
         "frontmost": frontmost,
         "workspace": str(WORKDIR),
         "note": (
-            "Shapr3D has no public API. Control is via STEP file exchange. "
-            "For in-app actions (history, sketching, export), the user acts "
-            "in the app or you use OS-level automation (computer use)."
+            "Use read_open_project for the active macOS Items tree and optional 3MF snapshot. "
+            "inspect_design reads supported .shapr exports. Use STEP for editable solids."
         ),
     }
 

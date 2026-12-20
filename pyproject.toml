@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "MCP server for CAD modeling with build123d and Shapr3D via STEP file exchange"
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 authors = [
     { name = "Side Quest Studios", email = "sidequeststudios25@gmail.com" }
 ]
@@ -17,8 +17,11 @@ classifiers = [
 requires-python = ">=3.13"
 dependencies = [
     "build123d>=0.10.0",
+    "ezdxf>=1.4",
+    "lib3mf>=2.4",
     "matplotlib>=3.10.9",
     "mcp[cli]>=1.27.2",
+    "pyobjc-framework-applicationservices>=11.0 ; sys_platform == 'darwin'",
     "pyyaml>=6.0.3",
 ]
 

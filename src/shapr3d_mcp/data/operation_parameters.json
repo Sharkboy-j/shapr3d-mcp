@@ -1,0 +1,884 @@
+{
+ "Align": [
+  {
+   "name": "bodiesToAlign"
+  },
+  {
+   "name": "departureCoordinateSystem"
+  },
+  {
+   "name": "departureCoordinateSystemOverride"
+  },
+  {
+   "name": "arrivalCoordinateSystemOverride"
+  }
+ ],
+ "Boolean": [
+  {
+   "name": "targets"
+  },
+  {
+   "name": "tools"
+  },
+  {
+   "name": "type",
+   "values": {
+    "0": "Union",
+    "1": "Intersect",
+    "2": "Subtract"
+   }
+  },
+  {
+   "name": "tryRepairNonManifold"
+  },
+  {
+   "name": "keepTargetBodies"
+  },
+  {
+   "name": "keepToolBodies"
+  },
+  {
+   "name": "useAdvancedLogic"
+  }
+ ],
+ "BridgeCurve": [
+  {
+   "name": "startEdge"
+  },
+  {
+   "name": "startOppositeEndpoint"
+  },
+  {
+   "name": "startContinuity"
+  },
+  {
+   "name": "startMagnitude"
+  },
+  {
+   "name": "startDirectionFlip"
+  },
+  {
+   "name": "endEdge"
+  },
+  {
+   "name": "endOppositeEndpoint"
+  },
+  {
+   "name": "endContinuity"
+  },
+  {
+   "name": "endMagnitude"
+  },
+  {
+   "name": "endDirectionFlip"
+  },
+  {
+   "name": "startOrientation"
+  },
+  {
+   "name": "endOrientation"
+  }
+ ],
+ "Chamfer": [
+  {
+   "name": "edges"
+  },
+  {
+   "name": "targets",
+   "label": "primaryDistanceFace"
+  },
+  {
+   "name": "tools",
+   "label": "secondaryDistanceFace"
+  },
+  {
+   "name": "tryRepairNonManifold",
+   "label": "primaryDistance"
+  },
+  {
+   "name": "keepToolBodies",
+   "label": "secondaryDistance"
+  },
+  {
+   "name": "includeTangentEdges"
+  },
+  {
+   "name": "type"
+  }
+ ],
+ "CircularPattern": [
+  {
+   "name": "bodiesToPattern"
+  },
+  {
+   "name": "facesToPattern"
+  },
+  {
+   "name": "position"
+  },
+  {
+   "name": "axis"
+  },
+  {
+   "name": "measureType"
+  },
+  {
+   "name": "orientationType"
+  },
+  {
+   "name": "count"
+  },
+  {
+   "name": "angle"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "CreateCGAxis": [
+  {
+   "name": "startPoint"
+  },
+  {
+   "name": "endPoint"
+  }
+ ],
+ "CreateCGAxisWithEdge": [
+  {
+   "name": "edge"
+  }
+ ],
+ "CreateCGAxisWithFaceAndPoint": [
+  {
+   "name": "face"
+  },
+  {
+   "name": "point"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGAxisWithRevolvedFace": [
+  {
+   "name": "face"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGAxisWithTwoFaces": [
+  {
+   "name": "face1"
+  },
+  {
+   "name": "face2"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGAxisWithTwoPoints": [
+  {
+   "name": "point1"
+  },
+  {
+   "name": "point2"
+  }
+ ],
+ "CreateCGPlane": [
+  {
+   "name": "plane"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithCurveAndPoint": [
+  {
+   "name": "curve"
+  },
+  {
+   "name": "point"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithEdgeAndPoint": [
+  {
+   "name": "edge"
+  },
+  {
+   "name": "point"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithEdgeFaceAndAngle": [
+  {
+   "name": "edge"
+  },
+  {
+   "name": "face"
+  },
+  {
+   "name": "angle"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithFaceAndPoint": [
+  {
+   "name": "face"
+  },
+  {
+   "name": "point"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithFaceOffset": [
+  {
+   "name": "face"
+  },
+  {
+   "name": "offset"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithMidPlane": [
+  {
+   "name": "face1"
+  },
+  {
+   "name": "face2"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CreateCGPlaneWithThreePoints": [
+  {
+   "name": "point1"
+  },
+  {
+   "name": "point2"
+  },
+  {
+   "name": "point3"
+  },
+  {
+   "name": "size"
+  }
+ ],
+ "CustomBlend": [
+  {
+   "name": "edges"
+  },
+  {
+   "name": "radius"
+  },
+  {
+   "name": "radiusDefinitionType"
+  },
+  {
+   "name": "shapeType"
+  },
+  {
+   "name": "offsetType"
+  },
+  {
+   "name": "offsetFairing"
+  },
+  {
+   "name": "generateSheetBodies"
+  },
+  {
+   "name": "debug1"
+  },
+  {
+   "name": "debug2"
+  },
+  {
+   "name": "fullRoundBlend",
+   "label": "debug3"
+  }
+ ],
+ "Delete": [
+  {
+   "name": "topols"
+  }
+ ],
+ "Extrude": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "value",
+   "label": "length"
+  },
+  {
+   "name": "angle",
+   "label": "draftAngle"
+  },
+  {
+   "name": "boundObjects"
+  },
+  {
+   "name": "boundType"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  },
+  {
+   "name": "toClosestPoint"
+  },
+  {
+   "name": "isDirectionFlipped",
+   "label": "isDirectionFlip"
+  },
+  {
+   "name": "extrudeType"
+  },
+  {
+   "name": "startType"
+  },
+  {
+   "name": "startOffset"
+  },
+  {
+   "name": "startPlane"
+  },
+  {
+   "name": "endOffset"
+  },
+  {
+   "name": "boundObject"
+  }
+ ],
+ "Fillet": [
+  {
+   "name": "edges"
+  },
+  {
+   "name": "continuityType"
+  },
+  {
+   "name": "cornerType"
+  },
+  {
+   "name": "radius"
+  },
+  {
+   "name": "curvature"
+  },
+  {
+   "name": "overflowType"
+  },
+  {
+   "name": "includeTangentEdges"
+  },
+  {
+   "name": "yVertexBlend"
+  },
+  {
+   "name": "methodType",
+   "label": "method"
+  }
+ ],
+ "ImprintEdge": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "tools"
+  }
+ ],
+ "Intersect": [
+  {
+   "name": "targets"
+  },
+  {
+   "name": "tools"
+  },
+  {
+   "name": "tryRepairNonManifold"
+  },
+  {
+   "name": "keepTargetBodies"
+  },
+  {
+   "name": "keepToolBodies"
+  },
+  {
+   "name": "useAdvancedLogic"
+  }
+ ],
+ "IntersectionCurve": [
+  {
+   "name": "facesToIntersect"
+  },
+  {
+   "name": "intersectWith"
+  }
+ ],
+ "LinearPattern": [
+  {
+   "name": "bodiesToPattern"
+  },
+  {
+   "name": "facesToPattern"
+  },
+  {
+   "name": "position"
+  },
+  {
+   "name": "xDir"
+  },
+  {
+   "name": "xMeasureType"
+  },
+  {
+   "name": "xCount"
+  },
+  {
+   "name": "xDistance"
+  },
+  {
+   "name": "yDir"
+  },
+  {
+   "name": "yMeasureType"
+  },
+  {
+   "name": "yCount"
+  },
+  {
+   "name": "yDistance"
+  },
+  {
+   "name": "zDir"
+  },
+  {
+   "name": "zMeasureType"
+  },
+  {
+   "name": "zCount"
+  },
+  {
+   "name": "zDistance"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "Loft": [
+  {
+   "name": "profiles"
+  },
+  {
+   "name": "isPeriodic"
+  },
+  {
+   "name": "guides"
+  },
+  {
+   "name": "vertexConfiguration"
+  },
+  {
+   "name": "startTangent"
+  },
+  {
+   "name": "startTangentMagnitude"
+  },
+  {
+   "name": "endTangent"
+  },
+  {
+   "name": "endTangentMagnitude"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "MaterializeSketchPlane": [
+  {
+   "name": "sketchPlaneID"
+  },
+  {
+   "name": "targetFace"
+  },
+  {
+   "name": "constraintExpressions"
+  },
+  {
+   "name": "projectedSources"
+  }
+ ],
+ "Mirror": [
+  {
+   "name": "bodiesToMirror"
+  },
+  {
+   "name": "facesToMirror"
+  },
+  {
+   "name": "mirrorPlane"
+  },
+  {
+   "name": "copy"
+  },
+  {
+   "name": "objectsToMirror"
+  }
+ ],
+ "OffsetFace": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "value"
+  },
+  {
+   "name": "distanceType"
+  },
+  {
+   "name": "faceType"
+  },
+  {
+   "name": "oppositeFaces",
+   "label": "oppositeFace"
+  }
+ ],
+ "ProjectEdge": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "tools"
+  }
+ ],
+ "ReplaceFace": [
+  {
+   "name": "facesToReplace"
+  },
+  {
+   "name": "targetFace"
+  },
+  {
+   "name": "targetSense"
+  }
+ ],
+ "Revolve": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "axis"
+  },
+  {
+   "name": "angle"
+  },
+  {
+   "name": "height"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "Rotate": [
+  {
+   "name": "bodiesToRotate"
+  },
+  {
+   "name": "facesToRotate"
+  },
+  {
+   "name": "edgesToRotate"
+  },
+  {
+   "name": "axis"
+  },
+  {
+   "name": "angle"
+  },
+  {
+   "name": "copy"
+  },
+  {
+   "name": "objectsToRotate"
+  }
+ ],
+ "Scale": [
+  {
+   "name": "bodiesToScale"
+  },
+  {
+   "name": "facesToScale"
+  },
+  {
+   "name": "edgesToScale"
+  },
+  {
+   "name": "coordinateSystem"
+  },
+  {
+   "name": "xScaleValue"
+  },
+  {
+   "name": "yScaleValue"
+  },
+  {
+   "name": "zScaleValue"
+  },
+  {
+   "name": "isUniform",
+   "label": "uniform"
+  },
+  {
+   "name": "copy"
+  },
+  {
+   "name": "objectsToScale"
+  }
+ ],
+ "Shell": [
+  {
+   "name": "targetFaces"
+  },
+  {
+   "name": "thickness"
+  }
+ ],
+ "SolidPatch": [
+  {
+   "name": "curves"
+  },
+  {
+   "name": "profiles"
+  },
+  {
+   "name": "configuration"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "Split": [
+  {
+   "name": "targets"
+  },
+  {
+   "name": "tool"
+  },
+  {
+   "name": "keepTargetBodies"
+  }
+ ],
+ "Subtract": [
+  {
+   "name": "targets"
+  },
+  {
+   "name": "tools"
+  },
+  {
+   "name": "tryRepairNonManifold"
+  },
+  {
+   "name": "keepTargetBodies"
+  },
+  {
+   "name": "keepToolBodies"
+  },
+  {
+   "name": "useAdvancedLogic"
+  }
+ ],
+ "Sweep": [
+  {
+   "name": "profiles"
+  },
+  {
+   "name": "spines",
+   "label": "splines"
+  },
+  {
+   "name": "profilePositionOnPath"
+  },
+  {
+   "name": "orientation"
+  },
+  {
+   "name": "twist"
+  },
+  {
+   "name": "scale"
+  },
+  {
+   "name": "flip"
+  },
+  {
+   "name": "cornerType"
+  },
+  {
+   "name": "combineType"
+  },
+  {
+   "name": "combineTargets"
+  }
+ ],
+ "Thread": [
+  {
+   "name": "faces"
+  },
+  {
+   "name": "shape"
+  },
+  {
+   "name": "extent"
+  },
+  {
+   "name": "standard"
+  },
+  {
+   "name": "size"
+  },
+  {
+   "name": "pitchOrTpi",
+   "label": "pitch"
+  },
+  {
+   "name": "externalClass"
+  },
+  {
+   "name": "internalClass"
+  },
+  {
+   "name": "handedness"
+  },
+  {
+   "name": "length"
+  },
+  {
+   "name": "isStartSideFlipped"
+  }
+ ],
+ "Transform": [
+  {
+   "name": "bodiesToTransform"
+  },
+  {
+   "name": "facesToTransform"
+  },
+  {
+   "name": "edgesToTransform"
+  },
+  {
+   "name": "sourceCoordinateSystem"
+  },
+  {
+   "name": "targetCoordinateSystem"
+  },
+  {
+   "name": "copy"
+  }
+ ],
+ "Translate": [
+  {
+   "name": "bodiesToTranslate"
+  },
+  {
+   "name": "facesToTranslate"
+  },
+  {
+   "name": "edgesToTranslate"
+  },
+  {
+   "name": "sourcePoint"
+  },
+  {
+   "name": "targetPoint"
+  },
+  {
+   "name": "copy"
+  },
+  {
+   "name": "distance"
+  }
+ ],
+ "Union": [
+  {
+   "name": "targets"
+  },
+  {
+   "name": "tools"
+  },
+  {
+   "name": "tryRepairNonManifold"
+  },
+  {
+   "name": "keepTargetBodies"
+  },
+  {
+   "name": "keepToolBodies"
+  },
+  {
+   "name": "useAdvancedLogic"
+  },
+  {
+   "name": "bodies"
+  },
+  {
+   "name": "keepOriginals"
+  }
+ ],
+ "WrapAndEmboss": [
+  {
+   "name": "toolProfiles"
+  },
+  {
+   "name": "targetFace"
+  },
+  {
+   "name": "offset"
+  },
+  {
+   "name": "anchorFaceVertex",
+   "label": "center"
+  },
+  {
+   "name": "rotation"
+  },
+  {
+   "name": "precisePositioning"
+  },
+  {
+   "name": "flipToolProfiles"
+  }
+ ]
+}

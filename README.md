@@ -7,7 +7,7 @@ work with [Shapr3D](https://www.shapr3d.com/).
 
 Shapr3D has **no public API or scripting interface** (it's a
 [long-standing community request](https://discourse.shapr3d.com/t/mcp-api/37502)).
-So this server takes the only robust route:
+The server combines three workflows.
 
 1. **Real CAD kernel inside the server.** Models are built programmatically
    with [build123d](https://build123d.readthedocs.io/) on the OpenCascade
@@ -16,8 +16,9 @@ So this server takes the only robust route:
 2. **STEP file exchange.** Generated models export as STEP, which Shapr3D
    imports as fully **editable solid bodies**. Files you export *from*
    Shapr3D (STEP/IGES/STL) can be inspected, modified, and converted.
-3. **macOS app bridge.** Tools to launch Shapr3D, open files in it, check its
-   state, and screenshot its window for visual feedback.
+3. **macOS app bridge.** Read the Items sidebar and request a local export of
+   the active project through Accessibility. Launch Shapr3D, open files,
+   check its state or capture the modeling window.
 
 ```
 AI assistant ──MCP──▶ this server ──build123d/OCCT──▶ model.step ──▶ Shapr3D
@@ -38,6 +39,10 @@ AI assistant ──MCP──▶ this server ──build123d/OCCT──▶ model.
 | `quick_look` | One progress sheet: coloured iso + front render and a section, for showing the user as you go |
 | `diff_models` | What changed between two versions (e.g. after the user edited in Shapr3D): added/removed regions, new/removed faces |
 | `inspect_model` | Solids, bounding box, volume, face/edge counts; per-part inventory for labelled assemblies |
+| `read_open_project` | Active Items hierarchy, Sketches filter and optional world bounds from live 3MF or a local STEP/3MF |
+| `inspect_parts` | World bounds and placements per instance in STEP or 3MF, with name filtering and pagination |
+| `inspect_design` | Read a compatible .shapr export for its tree, history, parameters, sketch planes and curves |
+| `inspect_sketch` | Inspect DXF layers, modelspace curves and coordinates |
 | `convert_model` | Read STEP / IGES / STL / BREP / 3MF, write STEP / STL / 3MF / glTF / GLB / BREP |
 | `render_preview` | Shaded PNG preview (iso / standard views / custom angle, optional edge overlay) without opening any app |
 | `list_models` | List files in the models workspace |
@@ -92,6 +97,39 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 Generated files live in `models/` (override with `SHAPR3D_MCP_WORKDIR`).
 
+## Reading the open project
+
+Open the Items sidebar in a Shapr3D modeling window. The host needs macOS
+Accessibility permission. The current selectors target the English interface.
+Use All Items and clear the search box for the broadest coverage.
+
+| MCP call | Result |
+|---|---|
+| `read_open_project()` | Passive snapshot of the exposed rows, including current filter and search |
+| `read_open_project(expand_folders=True, with_coordinates=True)` | Traverse folders and match visible bodies to a fresh local 3MF |
+| `read_open_project(expand_folders=True, geometry_path="rack.step", name="Shelf")` | Use an existing export and return matching branches with their ancestors |
+| `read_open_project(expand_folders=True, sketches_only=True)` | Read the Sketches filter and restore All Items |
+| `inspect_design(path="rack.shapr")` | List archive entries and IDs. Pass `sketch_id` for curves or `step_id` for parameters |
+| `inspect_sketch(path="profiles.dxf", layer="0")` | Read exported geometry in the drawing coordinate system |
+
+Folder traversal and filtering temporarily change the sidebar. Live export
+activates Shapr3D and uses its Export and Save dialogs. Leave the app undisturbed
+until the call finishes. Keep **Include Hidden Items** and **Save Each First-Level
+Item Separately** off for 3MF. The exporter uses a unique file in Downloads,
+moves it to temporary storage and discards it after reading. A failed or
+interrupted save may leave a file named `shapr3d-mcp-<uuid>` there.
+
+Only unique names are matched. Inspect `geometry.unmatched_parts` and
+`warnings` when folders are collapsed, names repeat or a scan reaches its
+time limit. Folder bounds cover matched descendants. Bounds are XYZ in mm,
+aligned to the world axes. The center is the midpoint of the bounds.
+3MF accuracy depends on mesh quality. STEP preserves solid geometry.
+
+The Sketches filter also shows empty folders, so default sketch names are
+marked `probable_sketch` and other leaves remain ambiguous. Omit the path
+in `inspect_design()` to request a fresh native export where available.
+Export availability depends on the Shapr3D plan.
+
 ## Development
 
 ```sh
@@ -103,8 +141,9 @@ Shapr3D app needed) in a throwaway workspace.
 
 ## Limitations
 
-- `.shapr` files are a proprietary, undocumented format — they can't be read
-  or written directly. STEP is the interchange format.
+- The read-only `.shapr` parser depends on an undocumented file format.
+  Unsupported schemas and encrypted archives may be unreadable. See
+  [third-party credits](THIRD_PARTY_LICENSES.md).
 - Parametric history doesn't survive the round-trip (a STEP file is the
   final solid, not the feature tree). Shapr3D's direct-modeling tools work
   on imported solids regardless.
